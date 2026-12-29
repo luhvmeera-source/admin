@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POCKII | Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#49395f;--muted:#897b9b;--glass:#ffffffa8;--line:#fff;--shadow:0 14px 40px #70539b20}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Inter,system-ui,sans-serif;background:linear-gradient(135deg,#f9e8f3,#eee4ff 50%,#e2eaff);background-attachment:fixed}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:var(--shadow);border-radius:23px}
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login{width:min(430px,100%);padding:30px}
+.logo{text-align:center;font-size:29px;letter-spacing:4px;font-weight:900;margin-bottom:3px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:30px;margin-bottom:6px}
+h2{font-size:21px;margin-bottom:12px}
+input,textarea{width:100%;border:1px solid #fff;background:#ffffffbd;padding:12px 14px;border-radius:13px;outline:none;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus{border-color:#b99be9;box-shadow:0 0 0 3px #cbb4ed33}
+.field{display:grid;gap:7px;margin:14px 0}
+.field label{font-size:12px;font-weight:800;color:#756589}
+.btn{border:0;border-radius:13px;padding:11px 16px;color:#fff;font-weight:800;background:linear-gradient(135deg,#b99be9,#d9a9d8);box-shadow:0 7px 17px #ac8bd944}
+.btn.soft{background:#f1e8ff;color:#8065a9;box-shadow:none}
+.btn.secondary{background:#fff9;color:var(--ink);box-shadow:none;border:1px solid #fff}
+.app{max-width:1200px;margin:auto;padding:22px 22px 55px}
+.header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:2px;font-size:22px}
+.mark{width:43px;height:43px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#fff,#e9d9ff);color:#916fbd}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}
+.sidebar{padding:15px;height:max-content;position:sticky;top:18px}
+.sidebar button{width:100%;text-align:left;margin:4px 0;padding:12px 13px;border:0;border-radius:13px;background:transparent;color:#806f94;font-weight:750}
+.sidebar button.active{background:linear-gradient(135deg,#f1e6ff,#ffe8f2);color:#7655a0}
+.content{min-width:0}
+.welcome{padding:24px;margin-bottom:17px}
+.eyebrow{font-size:11px;font-weight:850;letter-spacing:1.7px;text-transform:uppercase;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.card{padding:20px;min-width:0}
+.span-12{grid-column:span 12}.span-6{grid-column:span 6}.span-3{grid-column:span 3}
+.metric{font-size:27px;font-weight:900;margin:10px 0}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.page{display:none}.page.active{display:block}
+.list{display:grid;gap:9px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:#ffffff75;border:1px solid #fff9;border-radius:15px}
+.item strong{display:block;overflow-wrap:anywhere}
+.badge{background:#f1e8ff;color:#8065a9;border-radius:30px;padding:5px 9px;font-size:10px;font-weight:850}
+.badge.ok{background:#e6f6ed;color:#50886c}
+.empty{padding:20px;text-align:center;color:var(--muted);background:#ffffff55;border-radius:15px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #fff9}
+th{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#8a7a9d}
+.notice{padding:13px;border-radius:13px;background:#fff8;color:#79678d;font-size:12px;margin-top:12px}
+#message{font-size:12px;margin-top:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow:auto;gap:5px}.sidebar button{white-space:nowrap;width:auto}.span-6,.span-3{grid-column:span 12}}
+@media(max-width:520px){.app{padding:14px}.header{align-items:flex-start}.card{padding:16px}.welcome{padding:18px}}
+</style>
+</head>
+<body>
+<section class="auth" id="loginScreen">
+  <div class="glass login">
+    <div class="logo">POCKII</div>
+    <p class="muted" style="text-align:center">ADMIN CONTROL CENTER</p>
+    <h2>Administrator login</h2>
+    <form id="loginForm">
+      <div class="field"><label>Email address</label><input id="email" type="email" required autocomplete="username"></div>
+      <div class="field"><label>Password</label><input id="password" type="password" required autocomplete="current-password"></div>
+      <button class="btn" style="width:100%">Log in</button>
+    </form>
+    <p class="muted small" id="message"></p>
+  </div>
+</section>
+
+<main class="app hidden" id="adminApp">
+  <header class="header">
+    <div class="brand"><span class="mark">✿</span><span>POCKII <span class="muted">ADMIN</span></span></div>
+    <button id="logout" class="btn secondary">Log out</button>
+  </header>
+
+  <div class="layout">
+    <aside class="glass sidebar">
+      <button class="active" data-page="dashboard">⌂ &nbsp; Dashboard</button>
+      <button data-page="users">♙ &nbsp; User management</button>
+      <button data-page="announcements">✧ &nbsp; Announcements</button>
+      <button data-page="feedback">♡ &nbsp; Feedback & support</button>
+      <button data-page="activity">▤ &nbsp; Activity log</button>
+    </aside>
+
+    <div class="content">
+      <section class="glass welcome">
+        <div class="eyebrow">POCKII ADMINISTRATION</div>
+        <h1>Welcome back, Admin ✨</h1>
+        <p class="muted" style="margin:0">Manage the app and support the POCKII community.</p>
+      </section>
+
+      <section id="dashboardPage" class="page active">
+        <div class="grid">
+          <article class="glass card span-3"><div class="eyebrow">Total members</div><div class="metric" id="totalUsers">—</div><div class="muted small">Registered POCKII profiles</div></article>
+          <article class="glass card span-3"><div class="eyebrow">New this week</div><div class="metric" id="newUsers">—</div><div class="muted small">Recent registrations</div></article>
+          <article class="glass card span-3"><div class="eyebrow">Announcements</div><div class="metric" id="totalAnnouncements">—</div><div class="muted small">Published notices</div></article>
+          <article class="glass card span-3"><div class="eyebrow">Open feedback</div><div class="metric" id="openFeedback">—</div><div class="muted small">Awaiting review</div></article>
+          <article class="glass card span-12">
+            <div class="between"><h2>Recently joined</h2><button class="btn soft" data-page="users">View members</button></div>
+            <div id="recentUsers" class="list"><div class="empty">Loading members…</div></div>
+          </article>
+        </div>
+        <div class="notice">Privacy protection: this dashboard does not display members' private transactions, cycle logs, symptoms or personal notes.</div>
+      </section>
+
+      <section id="usersPage" class="page">
+        <div class="glass card">
+          <div class="between"><div><div class="eyebrow">COMMUNITY</div><h2>Registered members</h2></div><button class="btn soft" id="refreshUsers">Refresh</button></div>
+          <div class="field"><label>Search by name or username</label><input id="userSearch" placeholder="Search members…"></div>
+          <div class="table-wrap"><table><thead><tr><th>Name</th><th>Username</th><th>Currency</th><th>Joined</th></tr></thead><tbody id="usersTable"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="announcementsPage" class="page">
+        <div class="grid">
+          <article class="glass card span-6">
+            <div class="eyebrow">PUBLISH AN UPDATE</div><h2>New announcement</h2>
+            <form id="announcementForm">
+              <div class="field"><label>Announcement title</label><input id="announcementTitle" maxlength="120" required></div>
+              <div class="field"><label>Message</label><textarea id="announcementBody" maxlength="2000" required></textarea></div>
+              <button class="btn">Publish announcement</button>
+            </form>
+          </article>
+          <article class="glass card span-6">
+            <div class="eyebrow">COMMUNITY UPDATES</div><h2>Published announcements</h2>
+            <div id="announcementList" class="list"><div class="empty">Loading announcements…</div></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="feedbackPage" class="page">
+        <div class="glass card">
+          <div class="eyebrow">MEMBER SUPPORT</div><h2>Feedback & support requests</h2>
+          <div id="feedbackList" class="list"><div class="empty">Loading feedback…</div></div>
+        </div>
+      </section>
+
+      <section id="activityPage" class="page">
+        <div class="glass card">
+          <div class="eyebrow">ADMIN ACTIONS</div><h2>Activity log</h2>
+          <div id="activityList" class="list"><div class="empty">No administrative actions recorded yet.</div></div>
+          <p class="muted small">This records actions made through this dashboard, such as publishing announcements and updating feedback status.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+const SUPABASE_URL="https://pafapgldjxhbpnodmfwx.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_pSEy9qS9cT0HpMxuQKinxQ_bXBHtlU7";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let adminUser=null,allUsers=[];
+
+function say(text,error=false){$("message").textContent=text;$("message").style.color=error?"#b65c81":"#76638d";}
+function showLogin(){$("loginScreen").classList.remove("hidden");$("adminApp").classList.add("hidden");}
+function showAdmin(){$("loginScreen").classList.add("hidden");$("adminApp").classList.remove("hidden");}
+function openPage(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  $(name+"Page").classList.add("active");
+  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  if(name==="users")loadUsers();
+  if(name==="announcements")loadAnnouncements();
+  if(name==="feedback")loadFeedback();
+  if(name==="activity")loadActivity();
+}
+function dateFormat(value){return value?new Date(value).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"—";}
+
+async function checkAdmin(user){
+  /*
+    This code uses the existing public.admin_users record.
+    It expects columns: user_id, role and is_active.
+    It does not create or modify your admin account.
+  */
+  const {data,error}=await db.from("admin_users")
+    .select("user_id,role,is_active")
+    .eq("user_id",user.id)
+    .maybeSingle();
+  if(error)throw new Error("Could not verify the existing admin record: "+error.message);
+  if(!data||data.is_active!==true||!["admin","superadmin"].includes(String(data.role||"").toLowerCase())){
+    throw new Error("This account does not have an active admin permission.");
+  }
+  adminUser=user;
+}
+async function logAction(action,details){
+  const {error}=await db.from("pockii_admin_logs").insert({
+    admin_user_id:adminUser.id,action,details:details||""
+  });
+  if(error)console.warn("Activity log could not be saved:",error.message);
+}
+async function loadDashboard(){
+  const since=new Date(Date.now()-7*86400000).toISOString();
+  const [users,totalNew,announcements,feedback]=await Promise.all([
+    db.from("pockii_profiles").select("id",{count:"exact",head:true}),
+    db.from("pockii_profiles").select("id",{count:"exact",head:true}).gte("created_at",since),
+    db.from("pockii_announcements").select("id",{count:"exact",head:true}).eq("is_active",true),
+    db.from("pockii_feedback").select("id",{count:"exact",head:true}).neq("status","closed")
+  ]);
+  [users,totalNew,announcements,feedback].forEach(r=>{if(r.error)throw r.error;});
+  $("totalUsers").textContent=users.count??0;
+  $("newUsers").textContent=totalNew.count??0;
+  $("totalAnnouncements").textContent=announcements.count??0;
+  $("openFeedback").textContent=feedback.count??0;
+  const {data,error}=await db.from("pockii_profiles")
+    .select("display_name,username,currency,created_at")
+    .order("created_at",{ascending:false}).limit(6);
+  if(error)throw error;
+  $("recentUsers").innerHTML=data?.length?data.map(u=>`
+    <div class="item"><div><strong>${esc(u.display_name||"POCKII member")}</strong><span class="muted small">@${esc(u.username||"")}</span></div><span class="badge">${dateFormat(u.created_at)}</span></div>
+  `).join(""):'<div class="empty">No members have registered yet.</div>';
+}
+async function loadUsers(){
+  const {data,error}=await db.from("pockii_profiles")
+    .select("display_name,username,currency,created_at")
+    .order("created_at",{ascending:false}).limit(300);
+  if(error){$("usersTable").innerHTML=`<tr><td colspan="4">${esc(error.message)}</td></tr>`;return;}
+  allUsers=data||[];renderUsers();
+}
+function renderUsers(){
+  const term=$("userSearch").value.trim().toLowerCase();
+  const filtered=allUsers.filter(u=>(u.display_name||"").toLowerCase().includes(term)||(u.username||"").toLowerCase().includes(term));
+  $("usersTable").innerHTML=filtered.length?filtered.map(u=>`
+    <tr><td>${esc(u.display_name||"—")}</td><td>@${esc(u.username||"—")}</td><td>${esc(u.currency||"LKR")}</td><td>${dateFormat(u.created_at)}</td></tr>
+  `).join(""):'<tr><td colspan="4">No matching members.</td></tr>';
+}
+async function loadAnnouncements(){
+  const {data,error}=await db.from("pockii_announcements").select("*").order("created_at",{ascending:false}).limit(30);
+  if(error){$("announcementList").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return;}
+  $("announcementList").innerHTML=data?.length?data.map(a=>`
+    <div class="item"><div><strong>${esc(a.title)}</strong><p class="muted small" style="margin:5px 0">${esc(a.body)}</p><span class="muted small">${dateFormat(a.created_at)}</span></div><span class="badge ${a.is_active?"ok":""}">${a.is_active?"Published":"Hidden"}</span></div>
+  `).join(""):'<div class="empty">No announcements yet.</div>';
+}
+async function loadFeedback(){
+  const {data,error}=await db.from("pockii_feedback").select("id,category,message,status,created_at").order("created_at",{ascending:false}).limit(100);
+  if(error){$("feedbackList").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return;}
+  $("feedbackList").innerHTML=data?.length?data.map(f=>`
+    <div class="item" style="align-items:flex-start">
+      <div style="min-width:0"><strong>${esc(f.category||"Feedback")}</strong><p class="muted small" style="margin:6px 0">${esc(f.message)}</p><span class="muted small">${dateFormat(f.created_at)}</span></div>
+      <div style="display:grid;gap:7px"><span class="badge">${esc(f.status||"open")}</span><button class="btn soft" data-feedback-id="${f.id}" data-status="${f.status==="closed"?"open":"closed"}">${f.status==="closed"?"Reopen":"Close"}</button></div>
+    </div>`).join(""):'<div class="empty">No feedback received yet.</div>';
+}
+async function loadActivity(){
+  const {data,error}=await db.from("pockii_admin_logs").select("*").order("created_at",{ascending:false}).limit(60);
+  if(error){$("activityList").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return;}
+  $("activityList").innerHTML=data?.length?data.map(a=>`
+    <div class="item"><div><strong>${esc(a.action)}</strong><span class="muted small">${esc(a.details||"")}</span></div><span class="muted small">${dateFormat(a.created_at)}</span></div>
+  `).join(""):'<div class="empty">No administrative actions recorded yet.</div>';
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();say("Signing in…");
+  const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+  if(error){say(error.message,true);return;}
+  try{
+    await checkAdmin(data.user);
+    showAdmin();
+    await loadDashboard();
+  }catch(err){
+    await db.auth.signOut();adminUser=null;showLogin();say(err.message,true);
+  }
+});
+$("logout").addEventListener("click",async()=>{await db.auth.signOut();adminUser=null;showLogin();});
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.page)));
+$("refreshUsers").addEventListener("click",loadUsers);
+$("userSearch").addEventListener("input",renderUsers);
+
+$("announcementForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const title=$("announcementTitle").value.trim(),body=$("announcementBody").value.trim();
+  const {error}=await db.from("pockii_announcements").insert({
+    title,body,is_active:true,created_by:adminUser.id
+  });
+  if(error){alert(error.message);return;}
+  $("announcementForm").reset();
+  await logAction("Published announcement",title);
+  await loadAnnouncements();await loadDashboard();
+  alert("Announcement published.");
+});
+$("feedbackList").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-feedback-id]");if(!b)return;
+  const {error}=await db.from("pockii_feedback").update({status:b.dataset.status}).eq("id",b.dataset.feedbackId);
+  if(error){alert(error.message);return;}
+  await logAction("Updated feedback status",b.dataset.status);
+  await loadFeedback();await loadDashboard();
+});
+db.auth.getSession().then(async({data})=>{
+  if(!data.session)return;
+  try{
+    await checkAdmin(data.session.user);showAdmin();await loadDashboard();
+  }catch(err){await db.auth.signOut();say(err.message,true);}
+});
+</script>
+</body>
+</html>
