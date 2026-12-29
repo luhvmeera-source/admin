@@ -1,307 +1,64 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>POCKII | Admin Dashboard</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>POCKII Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--ink:#49395f;--muted:#897b9b;--glass:#ffffffa8;--line:#fff;--shadow:0 14px 40px #70539b20}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--ink);font-family:Inter,system-ui,sans-serif;background:linear-gradient(135deg,#f9e8f3,#eee4ff 50%,#e2eaff);background-attachment:fixed}
-button,input,textarea{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
-.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:var(--shadow);border-radius:23px}
-.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
-.login{width:min(430px,100%);padding:30px}
-.logo{text-align:center;font-size:29px;letter-spacing:4px;font-weight:900;margin-bottom:3px}
-.muted{color:var(--muted)}
-.small{font-size:12px}
-h1,h2,h3,p{margin-top:0}
-h1{font-size:30px;margin-bottom:6px}
-h2{font-size:21px;margin-bottom:12px}
-input,textarea{width:100%;border:1px solid #fff;background:#ffffffbd;padding:12px 14px;border-radius:13px;outline:none;color:var(--ink)}
-textarea{min-height:90px;resize:vertical}
-input:focus,textarea:focus{border-color:#b99be9;box-shadow:0 0 0 3px #cbb4ed33}
-.field{display:grid;gap:7px;margin:14px 0}
-.field label{font-size:12px;font-weight:800;color:#756589}
-.btn{border:0;border-radius:13px;padding:11px 16px;color:#fff;font-weight:800;background:linear-gradient(135deg,#b99be9,#d9a9d8);box-shadow:0 7px 17px #ac8bd944}
-.btn.soft{background:#f1e8ff;color:#8065a9;box-shadow:none}
-.btn.secondary{background:#fff9;color:var(--ink);box-shadow:none;border:1px solid #fff}
-.app{max-width:1200px;margin:auto;padding:22px 22px 55px}
-.header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}
-.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:2px;font-size:22px}
-.mark{width:43px;height:43px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#fff,#e9d9ff);color:#916fbd}
-.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}
-.sidebar{padding:15px;height:max-content;position:sticky;top:18px}
-.sidebar button{width:100%;text-align:left;margin:4px 0;padding:12px 13px;border:0;border-radius:13px;background:transparent;color:#806f94;font-weight:750}
-.sidebar button.active{background:linear-gradient(135deg,#f1e6ff,#ffe8f2);color:#7655a0}
-.content{min-width:0}
-.welcome{padding:24px;margin-bottom:17px}
-.eyebrow{font-size:11px;font-weight:850;letter-spacing:1.7px;text-transform:uppercase;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
-.card{padding:20px;min-width:0}
-.span-12{grid-column:span 12}.span-6{grid-column:span 6}.span-3{grid-column:span 3}
-.metric{font-size:27px;font-weight:900;margin:10px 0}
-.row{display:flex;align-items:center;gap:10px}
-.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.page{display:none}.page.active{display:block}
-.list{display:grid;gap:9px}
-.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:#ffffff75;border:1px solid #fff9;border-radius:15px}
-.item strong{display:block;overflow-wrap:anywhere}
-.badge{background:#f1e8ff;color:#8065a9;border-radius:30px;padding:5px 9px;font-size:10px;font-weight:850}
-.badge.ok{background:#e6f6ed;color:#50886c}
-.empty{padding:20px;text-align:center;color:var(--muted);background:#ffffff55;border-radius:15px}
-.table-wrap{overflow:auto}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
-th,td{text-align:left;padding:12px;border-bottom:1px solid #fff9}
-th{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#8a7a9d}
-.notice{padding:13px;border-radius:13px;background:#fff8;color:#79678d;font-size:12px;margin-top:12px}
-#message{font-size:12px;margin-top:12px}
-@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow:auto;gap:5px}.sidebar button{white-space:nowrap;width:auto}.span-6,.span-3{grid-column:span 12}}
-@media(max-width:520px){.app{padding:14px}.header{align-items:flex-start}.card{padding:16px}.welcome{padding:18px}}
-</style>
-</head>
-<body>
-<section class="auth" id="loginScreen">
-  <div class="glass login">
-    <div class="logo">POCKII</div>
-    <p class="muted" style="text-align:center">ADMIN CONTROL CENTER</p>
-    <h2>Administrator login</h2>
-    <form id="loginForm">
-      <div class="field"><label>Email address</label><input id="email" type="email" required autocomplete="username"></div>
-      <div class="field"><label>Password</label><input id="password" type="password" required autocomplete="current-password"></div>
-      <button class="btn" style="width:100%">Log in</button>
-    </form>
-    <p class="muted small" id="message"></p>
-  </div>
-</section>
-
-<main class="app hidden" id="adminApp">
-  <header class="header">
-    <div class="brand"><span class="mark">✿</span><span>POCKII <span class="muted">ADMIN</span></span></div>
-    <button id="logout" class="btn secondary">Log out</button>
-  </header>
-
-  <div class="layout">
-    <aside class="glass sidebar">
-      <button class="active" data-page="dashboard">⌂ &nbsp; Dashboard</button>
-      <button data-page="users">♙ &nbsp; User management</button>
-      <button data-page="announcements">✧ &nbsp; Announcements</button>
-      <button data-page="feedback">♡ &nbsp; Feedback & support</button>
-      <button data-page="activity">▤ &nbsp; Activity log</button>
-    </aside>
-
-    <div class="content">
-      <section class="glass welcome">
-        <div class="eyebrow">POCKII ADMINISTRATION</div>
-        <h1>Welcome back, Admin ✨</h1>
-        <p class="muted" style="margin:0">Manage the app and support the POCKII community.</p>
-      </section>
-
-      <section id="dashboardPage" class="page active">
-        <div class="grid">
-          <article class="glass card span-3"><div class="eyebrow">Total members</div><div class="metric" id="totalUsers">—</div><div class="muted small">Registered POCKII profiles</div></article>
-          <article class="glass card span-3"><div class="eyebrow">New this week</div><div class="metric" id="newUsers">—</div><div class="muted small">Recent registrations</div></article>
-          <article class="glass card span-3"><div class="eyebrow">Announcements</div><div class="metric" id="totalAnnouncements">—</div><div class="muted small">Published notices</div></article>
-          <article class="glass card span-3"><div class="eyebrow">Open feedback</div><div class="metric" id="openFeedback">—</div><div class="muted small">Awaiting review</div></article>
-          <article class="glass card span-12">
-            <div class="between"><h2>Recently joined</h2><button class="btn soft" data-page="users">View members</button></div>
-            <div id="recentUsers" class="list"><div class="empty">Loading members…</div></div>
-          </article>
-        </div>
-        <div class="notice">Privacy protection: this dashboard does not display members' private transactions, cycle logs, symptoms or personal notes.</div>
-      </section>
-
-      <section id="usersPage" class="page">
-        <div class="glass card">
-          <div class="between"><div><div class="eyebrow">COMMUNITY</div><h2>Registered members</h2></div><button class="btn soft" id="refreshUsers">Refresh</button></div>
-          <div class="field"><label>Search by name or username</label><input id="userSearch" placeholder="Search members…"></div>
-          <div class="table-wrap"><table><thead><tr><th>Name</th><th>Username</th><th>Currency</th><th>Joined</th></tr></thead><tbody id="usersTable"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
-        </div>
-      </section>
-
-      <section id="announcementsPage" class="page">
-        <div class="grid">
-          <article class="glass card span-6">
-            <div class="eyebrow">PUBLISH AN UPDATE</div><h2>New announcement</h2>
-            <form id="announcementForm">
-              <div class="field"><label>Announcement title</label><input id="announcementTitle" maxlength="120" required></div>
-              <div class="field"><label>Message</label><textarea id="announcementBody" maxlength="2000" required></textarea></div>
-              <button class="btn">Publish announcement</button>
-            </form>
-          </article>
-          <article class="glass card span-6">
-            <div class="eyebrow">COMMUNITY UPDATES</div><h2>Published announcements</h2>
-            <div id="announcementList" class="list"><div class="empty">Loading announcements…</div></div>
-          </article>
-        </div>
-      </section>
-
-      <section id="feedbackPage" class="page">
-        <div class="glass card">
-          <div class="eyebrow">MEMBER SUPPORT</div><h2>Feedback & support requests</h2>
-          <div id="feedbackList" class="list"><div class="empty">Loading feedback…</div></div>
-        </div>
-      </section>
-
-      <section id="activityPage" class="page">
-        <div class="glass card">
-          <div class="eyebrow">ADMIN ACTIONS</div><h2>Activity log</h2>
-          <div id="activityList" class="list"><div class="empty">No administrative actions recorded yet.</div></div>
-          <p class="muted small">This records actions made through this dashboard, such as publishing announcements and updating feedback status.</p>
-        </div>
-      </section>
-    </div>
-  </div>
-</main>
-
+:root{--plum:#842f61;--pink:#ffd5e2;--blush:#fff3f7;--lilac:#d9caf6;--peach:#ffdccd;--ink:#3d1b30}
+*{box-sizing:border-box}body{margin:0;background:var(--blush);color:var(--ink);font-family:'Nunito Sans',sans-serif}
+h1,h2,.big{font-family:Fraunces,serif;color:var(--plum);margin:0 0 12px}.big{font-size:30px}
+.hide{display:none!important}button,input,textarea,select{font:inherit;padding:11px 14px;border-radius:14px;border:1px solid #efbfd0}
+button{background:var(--plum);color:#fff;border:0;cursor:pointer;font-weight:700}input,textarea,select{width:100%;background:#fff;margin-bottom:10px}
+img{width:100%;border-radius:18px}#login{max-width:380px;margin:8vh auto;padding:20px}
+#app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+nav{background:var(--pink);padding:18px;display:flex;flex-direction:column;gap:6px}nav button{background:none;color:var(--plum);text-align:left}nav button.on{background:var(--plum);color:#fff}
+main{padding:24px;min-width:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.box{background:#fff;border-radius:24px;padding:20px;margin-bottom:14px;overflow:auto}.grid .box{margin:0}
+.lilac{background:var(--lilac)}.peach{background:var(--peach)}.pink{background:var(--pink)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px}.bars div{flex:1;text-align:center;font-size:11px}.bars i{display:block;background:var(--plum);border-radius:8px 8px 0 0}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--pink);overflow-wrap:anywhere}
+@media(max-width:700px){#app{grid-template-columns:1fr}nav{flex-direction:row;overflow:auto}nav img{display:none}}
+</style></head><body>
+<form id="login"><img src="data:image/jpeg;base64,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" alt="POCKII"><h1>Admin login</h1><input id="email" type="email" placeholder="Email" required><input id="pass" type="password" placeholder="Password" required><button>Log in</button><p id="msg"></p></form>
+<div id="app" class="hide"><nav><img src="data:image/jpeg;base64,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" alt="POCKII"></nav><main><h1 id="title"></h1><div id="view"></div></main></div>
 <script>
-const SUPABASE_URL="https://pafapgldjxhbpnodmfwx.supabase.co";
-const SUPABASE_ANON_KEY="sb_publishable_pSEy9qS9cT0HpMxuQKinxQ_bXBHtlU7";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-const $=id=>document.getElementById(id);
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let adminUser=null,allUsers=[];
-
-function say(text,error=false){$("message").textContent=text;$("message").style.color=error?"#b65c81":"#76638d";}
-function showLogin(){$("loginScreen").classList.remove("hidden");$("adminApp").classList.add("hidden");}
-function showAdmin(){$("loginScreen").classList.add("hidden");$("adminApp").classList.remove("hidden");}
-function openPage(name){
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  $(name+"Page").classList.add("active");
-  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
-  if(name==="users")loadUsers();
-  if(name==="announcements")loadAnnouncements();
-  if(name==="feedback")loadFeedback();
-  if(name==="activity")loadActivity();
-}
-function dateFormat(value){return value?new Date(value).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"—";}
-
-async function checkAdmin(user){
-  /*
-    This code uses the existing public.admin_users record.
-    It expects columns: user_id, role and is_active.
-    It does not create or modify your admin account.
-  */
-  const {data,error}=await db.from("admin_users")
-    .select("user_id,role,is_active")
-    .eq("user_id",user.id)
-    .maybeSingle();
-  if(error)throw new Error("Could not verify the existing admin record: "+error.message);
-  if(!data||data.is_active!==true||!["admin","superadmin"].includes(String(data.role||"").toLowerCase())){
-    throw new Error("This account does not have an active admin permission.");
-  }
-  adminUser=user;
-}
-async function logAction(action,details){
-  const {error}=await db.from("pockii_admin_logs").insert({
-    admin_user_id:adminUser.id,action,details:details||""
-  });
-  if(error)console.warn("Activity log could not be saved:",error.message);
-}
-async function loadDashboard(){
-  const since=new Date(Date.now()-7*86400000).toISOString();
-  const [users,totalNew,announcements,feedback]=await Promise.all([
-    db.from("pockii_profiles").select("id",{count:"exact",head:true}),
-    db.from("pockii_profiles").select("id",{count:"exact",head:true}).gte("created_at",since),
-    db.from("pockii_announcements").select("id",{count:"exact",head:true}).eq("is_active",true),
-    db.from("pockii_feedback").select("id",{count:"exact",head:true}).neq("status","closed")
-  ]);
-  [users,totalNew,announcements,feedback].forEach(r=>{if(r.error)throw r.error;});
-  $("totalUsers").textContent=users.count??0;
-  $("newUsers").textContent=totalNew.count??0;
-  $("totalAnnouncements").textContent=announcements.count??0;
-  $("openFeedback").textContent=feedback.count??0;
-  const {data,error}=await db.from("pockii_profiles")
-    .select("display_name,username,currency,created_at")
-    .order("created_at",{ascending:false}).limit(6);
-  if(error)throw error;
-  $("recentUsers").innerHTML=data?.length?data.map(u=>`
-    <div class="item"><div><strong>${esc(u.display_name||"POCKII member")}</strong><span class="muted small">@${esc(u.username||"")}</span></div><span class="badge">${dateFormat(u.created_at)}</span></div>
-  `).join(""):'<div class="empty">No members have registered yet.</div>';
-}
-async function loadUsers(){
-  const {data,error}=await db.from("pockii_profiles")
-    .select("display_name,username,currency,created_at")
-    .order("created_at",{ascending:false}).limit(300);
-  if(error){$("usersTable").innerHTML=`<tr><td colspan="4">${esc(error.message)}</td></tr>`;return;}
-  allUsers=data||[];renderUsers();
-}
-function renderUsers(){
-  const term=$("userSearch").value.trim().toLowerCase();
-  const filtered=allUsers.filter(u=>(u.display_name||"").toLowerCase().includes(term)||(u.username||"").toLowerCase().includes(term));
-  $("usersTable").innerHTML=filtered.length?filtered.map(u=>`
-    <tr><td>${esc(u.display_name||"—")}</td><td>@${esc(u.username||"—")}</td><td>${esc(u.currency||"LKR")}</td><td>${dateFormat(u.created_at)}</td></tr>
-  `).join(""):'<tr><td colspan="4">No matching members.</td></tr>';
-}
-async function loadAnnouncements(){
-  const {data,error}=await db.from("pockii_announcements").select("*").order("created_at",{ascending:false}).limit(30);
-  if(error){$("announcementList").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return;}
-  $("announcementList").innerHTML=data?.length?data.map(a=>`
-    <div class="item"><div><strong>${esc(a.title)}</strong><p class="muted small" style="margin:5px 0">${esc(a.body)}</p><span class="muted small">${dateFormat(a.created_at)}</span></div><span class="badge ${a.is_active?"ok":""}">${a.is_active?"Published":"Hidden"}</span></div>
-  `).join(""):'<div class="empty">No announcements yet.</div>';
-}
-async function loadFeedback(){
-  const {data,error}=await db.from("pockii_feedback").select("id,category,message,status,created_at").order("created_at",{ascending:false}).limit(100);
-  if(error){$("feedbackList").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return;}
-  $("feedbackList").innerHTML=data?.length?data.map(f=>`
-    <div class="item" style="align-items:flex-start">
-      <div style="min-width:0"><strong>${esc(f.category||"Feedback")}</strong><p class="muted small" style="margin:6px 0">${esc(f.message)}</p><span class="muted small">${dateFormat(f.created_at)}</span></div>
-      <div style="display:grid;gap:7px"><span class="badge">${esc(f.status||"open")}</span><button class="btn soft" data-feedback-id="${f.id}" data-status="${f.status==="closed"?"open":"closed"}">${f.status==="closed"?"Reopen":"Close"}</button></div>
-    </div>`).join(""):'<div class="empty">No feedback received yet.</div>';
-}
-async function loadActivity(){
-  const {data,error}=await db.from("pockii_admin_logs").select("*").order("created_at",{ascending:false}).limit(60);
-  if(error){$("activityList").innerHTML=`<div class="empty">${esc(error.message)}</div>`;return;}
-  $("activityList").innerHTML=data?.length?data.map(a=>`
-    <div class="item"><div><strong>${esc(a.action)}</strong><span class="muted small">${esc(a.details||"")}</span></div><span class="muted small">${dateFormat(a.created_at)}</span></div>
-  `).join(""):'<div class="empty">No administrative actions recorded yet.</div>';
-}
-
-$("loginForm").addEventListener("submit",async e=>{
-  e.preventDefault();say("Signing in…");
-  const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
-  if(error){say(error.message,true);return;}
-  try{
-    await checkAdmin(data.user);
-    showAdmin();
-    await loadDashboard();
-  }catch(err){
-    await db.auth.signOut();adminUser=null;showLogin();say(err.message,true);
-  }
-});
-$("logout").addEventListener("click",async()=>{await db.auth.signOut();adminUser=null;showLogin();});
-document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.page)));
-$("refreshUsers").addEventListener("click",loadUsers);
-$("userSearch").addEventListener("input",renderUsers);
-
-$("announcementForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const title=$("announcementTitle").value.trim(),body=$("announcementBody").value.trim();
-  const {error}=await db.from("pockii_announcements").insert({
-    title,body,is_active:true,created_by:adminUser.id
-  });
-  if(error){alert(error.message);return;}
-  $("announcementForm").reset();
-  await logAction("Published announcement",title);
-  await loadAnnouncements();await loadDashboard();
-  alert("Announcement published.");
-});
-$("feedbackList").addEventListener("click",async e=>{
-  const b=e.target.closest("[data-feedback-id]");if(!b)return;
-  const {error}=await db.from("pockii_feedback").update({status:b.dataset.status}).eq("id",b.dataset.feedbackId);
-  if(error){alert(error.message);return;}
-  await logAction("Updated feedback status",b.dataset.status);
-  await loadFeedback();await loadDashboard();
-});
-db.auth.getSession().then(async({data})=>{
-  if(!data.session)return;
-  try{
-    await checkAdmin(data.session.user);showAdmin();await loadDashboard();
-  }catch(err){await db.auth.signOut();say(err.message,true);}
-});
-</script>
-</body>
-</html>
+const db=supabase.createClient("https://pafapgldjxhbpnodmfwx.supabase.co","sb_publishable_pSEy9qS9cT0HpMxuQKinxQ_bXBHtlU7");
+const $=i=>document.getElementById(i),esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const pages=["Analytics","Money","Members","Updates","Interactions","Feedback"];let me,current="Analytics";
+const ok=r=>{if(r.error)throw r.error;return r.data};
+const box=(t,v,c="")=>`<div class="box ${c}">${t}<div class="big">${v}</div></div>`;
+const list=(a,f)=>`<div class="box">${a?.length?a.map(f).join(""):"Nothing here yet."}</div>`;
+const btn=(table,id,col,val,label)=>`<button data-t="${table}" data-id="${esc(id)}" data-c="${col}" data-v="${val}">${label}</button>`;
+const stats=async()=>ok(await db.rpc("pockii_admin_stats"));
+const views={
+async Analytics(){const s=await stats(),max=Math.max(1,...s.days.map(d=>d.n));
+ return `<div class="grid">${box("Members",s.members,"pink")}${box("Joined this week",s.week,"lilac")}${box("Active this week",s.active,"peach")}</div>
+ <div class="box"><h2>New members, last 14 days</h2><div class="bars">${s.days.map(d=>`<div>${d.n}<i style="height:${d.n/max*100}px"></i>${d.d.slice(8)}</div>`).join("")}</div></div>
+ <h2>Members using each feature</h2>${list(s.features,x=>`<div class="row"><span>${x.f}</span><b>${x.n}</b></div>`)}<p>Features appear once 5 members use them.</p>`},
+async Money(){const s=await stats();return `<p>All members combined, this month.</p>`+(s.money?s.money.map(m=>`<h2>${esc(m.currency)}</h2><div class="grid">${[["Saved","saved","lilac"],["Spent","spent","peach"],["Earned","earned","pink"]].map(([t,k,c])=>box(t,Number(m[k]).toLocaleString(),c)).join("")}</div>`).join(""):`<div class="box">Totals appear once 5 members record money in the same currency.</div>`)},
+async Members(){const d=ok(await db.from("pockii_profiles").select("display_name,username,created_at").order("created_at",{ascending:false}).limit(500));
+ return `<input id="find" placeholder="Search members">`+list(d,u=>`<div class="row member"><span><b>${esc(u.display_name)}</b> @${esc(u.username)}</span><span>${new Date(u.created_at).toLocaleDateString()}</span></div>`)},
+async Updates(){const d=ok(await db.from("pockii_announcements").select("*").order("created_at",{ascending:false}).limit(50));
+ return `<form class="box" data-add="pockii_announcements"><input name="title" placeholder="Title" maxlength="120" required><textarea name="body" placeholder="Message" maxlength="2000" required></textarea><button>Publish update</button></form>`+
+ list(d,a=>`<div class="row"><span><b>${esc(a.title)}</b><br>${esc(a.body)}</span>${btn("pockii_announcements",a.id,"is_active",!a.is_active,a.is_active?"Hide":"Show")}</div>`)},
+async Interactions(){const d=ok(await db.from("pockii_interactions").select("*").order("show_on",{ascending:false}).limit(50));
+ return `<form class="box" data-add="pockii_interactions"><select name="kind"><option value="greeting">Greeting from your character</option><option value="tip">Daily tip</option><option value="challenge">Challenge</option></select><textarea name="message" placeholder="What should she say?" maxlength="300" required></textarea><input name="show_on" type="date" required><button>Schedule interaction</button></form>`+
+ list(d,a=>`<div class="row"><span><b>${a.show_on} ${esc(a.kind)}</b><br>${esc(a.message)}</span>${btn("pockii_interactions",a.id,"is_active",!a.is_active,a.is_active?"Hide":"Show")}</div>`)},
+async Feedback(){const d=ok(await db.from("pockii_feedback").select("*").order("created_at",{ascending:false}).limit(100));
+ return list(d,f=>`<div class="row"><span><b>${esc(f.category)}</b><br>${esc(f.message)}</span>${btn("pockii_feedback",f.id,"status",f.status==="closed"?"open":"closed",f.status==="closed"?"Reopen":"Close")}</div>`)}};
+async function show(p){current=p;$("title").textContent=p;$("view").textContent="Loading…";
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.textContent===p));
+ try{const h=await views[p]();if(current===p)$("view").innerHTML=h}catch(e){$("view").textContent="Could not load: "+e.message+". Check that pockii-setup.sql has been run."}}
+pages.concat("Log out").forEach(p=>{const b=document.createElement("button");b.textContent=p;b.onclick=async()=>{if(p==="Log out"){await db.auth.signOut();location.reload()}else show(p)};document.querySelector("nav").append(b)});
+async function enter(u){const {data}=await db.from("admin_users").select("role,is_active").eq("user_id",u.id).maybeSingle();
+ if(!data?.is_active||!["admin","superadmin"].includes(String(data.role).toLowerCase())){await db.auth.signOut();$("msg").textContent="This account is not an admin.";return}
+ me=u;$("login").classList.add("hide");$("app").classList.remove("hide");show("Analytics")}
+$("login").onsubmit=async e=>{e.preventDefault();const {data,error}=await db.auth.signInWithPassword({email:$("email").value,password:$("pass").value});if(error)$("msg").textContent=error.message;else enter(data.user)};
+const log=(action,details)=>db.from("pockii_admin_logs").insert({admin_user_id:me.id,action,details});
+$("view").addEventListener("submit",async e=>{e.preventDefault();const f=e.target,t=f.dataset.add,row=Object.fromEntries(new FormData(f));
+ if(t==="pockii_announcements")Object.assign(row,{is_active:true,created_by:me.id});
+ const {error}=await db.from(t).insert(row);if(error)return alert(error.message);await log("Added",t);show(current)});
+$("view").addEventListener("click",async e=>{const d=e.target.dataset;if(!d.t)return;
+ const v=d.c==="is_active"?d.v==="true":d.v,{error}=await db.from(d.t).update({[d.c]:v}).eq("id",d.id);
+ if(error)return alert(error.message);await log("Changed",d.t);show(current)});
+$("view").addEventListener("input",e=>{if(e.target.id==="find")document.querySelectorAll(".member").forEach(r=>r.classList.toggle("hide",!r.textContent.toLowerCase().includes(e.target.value.toLowerCase())))});
+db.auth.getSession().then(({data})=>data.session&&enter(data.session.user));
+</script></body></html>
